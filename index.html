@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Practicum Quest: Data Type Injection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 { font-size: 22px; color: var(--primary); margin: 0 0 10px 0; letter-spacing: 1px; }
+        p.desc { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+        .terminal-box {
+            background: #000;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent);
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-group {
+            margin-bottom: 20px;
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .type-hint {
+            color: var(--primary);
+            font-weight: 400;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .result-console {
+            display: none;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover { background: #2563eb; }
+
+        .success-page {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--surface);
+            margin: auto;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            color: var(--text-main);
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: var(--text-muted);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: var(--text-main);
+        }
+
+        /* Agar modal responsif */
+        @media (max-width: 480px) {
+            .modal-content {
+                padding: 20px;
+                width: 85%;
+            }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 20px; }
+            h1 { font-size: 18px; }
+            .question-group { padding: 12px; }
+            label, input[type="text"] { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <header>
+        <h1>DATA INJECTION PROTOCOL</h1>
+        <p class="desc">Selesaikan validasi skema tabel ini. Masukkan contoh data asli sesuai dengan tipe data SQL yang diminta.</p>
+    </header>
+
+    <div class="terminal-box">
+        > RULES:<br>
+        > 1. Teks, tanggal, interval, array, JSON, dan tipe khusus WAJIB diapit kutip tunggal ('...').<br>
+        > 2. Angka (INT, SERIAL, BIGINT, NUMERIC) & Boolean TANPA tanda kutip.<br>
+        > 3. Perhatikan format dan batasan presisi.
+    </div>
+
+    <!-- Elemen modal (tersembunyi default) -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div id="modalMessage" style="font-family: 'JetBrains Mono', monospace; white-space: pre-line;"></div>
+        </div>
+    </div>
+
+    <form id="questForm">
+        <div id="questionsContainer">
+            <!-- Pertanyaan dirender di sini -->
+        </div>
+        <button type="submit" id="submitBtn">EXECUTE INSERT</button>
+    </form>
+</div>
+
+<div class="container success-page" id="successPage">
+    <h2 style="color: var(--accent); margin-top:0;">QUEST COMPLETED!</h2>
+    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">Akurasi data 100%. Data berhasil di-insert ke dalam sistem. Reward Anda telah dibuka.</p>
+    
+    <div style="background: #000; padding: 25px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; border: 1px dashed var(--accent); margin-top: 25px;">
+        <p style="margin: 0; color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">ENCRYPTED_FLAG_DECODED:</p>
+        <p style="font-size: 20px; font-weight: bold; color: var(--accent); margin: 15px 0 0 0; word-break: break-all;">
+            {{SECRET_FLAG}}
+        </p>
+    </div>
+</div>
+
+<script>
+    // Master data tantangan
+    const challenges = [
+        { id: "q1", column: "nama_karakter", type: "VARCHAR(12)", regex: /^'[^']{1,12}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q2", column: "player_rank", type: "SERIAL", regex: /^[1-9]\d*$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q3", column: "is_online", type: "BOOLEAN", regex: /^(true|false)$/i, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q4", column: "last_quest", type: "TIMESTAMP", regex: /^'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q5", column: "gold_balance", type: "BIGINT", regex: /^-?\d+$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q6", column: "armor_rating", type: "NUMERIC(5,2)", regex: /^\d{1,3}\.\d{1,2}$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q7", column: "login_ip", type: "INET", regex: /^'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q8", column: "session_id", type: "UUID", regex: /^'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q9", column: "loot_tags", type: "TEXT[]", regex: /^'\{"[^"]*"(,\s*"[^"]*")*\}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q10", column: "status_effects", type: "JSON", regex: /^'\{[^}]*\}'$/, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q11", column: "last_seen", type: "INTERVAL", regex: /^'\d+ (day|hour|minute|second|month|year)s?'$/i, placeholder: "INSERT YOUR ANSWER HERE" },
+        { id: "q12", column: "guild_emblem", type: "BYTEA", regex: /^'\\x[0-9a-fA-F]+'$/, placeholder: "INSERT YOUR ANSWER HERE" }
+    ];
+
+    // Acak array
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Render soal
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        const shuffled = shuffleArray([...challenges]);
+        shuffled.forEach(chal => {
+            const group = document.createElement('div');
+            group.className = 'question-group';
+            group.innerHTML = `
+                <label for="${chal.id}">
+                    ${chal.column} <span class="type-hint">${chal.type}</span>
+                </label>
+                <input type="text" id="${chal.id}" 
+                       data-challenge-id="${chal.id}" 
+                       placeholder="${chal.placeholder}" 
+                       autocomplete="off">
+            `;
+            container.appendChild(group);
+        });
+    }
+
+    // Modal handling
+    const modal = document.getElementById('resultModal');
+    const modalMessage = document.getElementById('modalMessage');
+    const closeBtn = document.getElementsByClassName('close-button')[0];
+
+    function showModal(message, isError = true) {
+        modalMessage.textContent = message;
+        modalMessage.style.color = isError ? 'var(--error)' : 'var(--accent)';
+        modal.style.display = 'flex';
+    }
+
+    function hideModal() {
+        modal.style.display = 'none';
+    }
+
+    // Tutup modal jika klik (X) atau di luar konten
+    closeBtn.onclick = hideModal;
+    window.onclick = function(event) {
+        if (event.target === modal) {
+            hideModal();
+        }
+    };
+
+    // Submit handler
+    document.getElementById('questForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const inputs = document.querySelectorAll('#questionsContainer input');
+        let benar = 0;
+        let salah = 0;
+        let kosong = false;
+
+        inputs.forEach(input => {
+            const val = input.value.trim();
+            if (val === "") {
+                kosong = true;
+                return;
+            }
+            const challenge = challenges.find(c => c.id === input.dataset.challengeId);
+            if (challenge && challenge.regex.test(val)) {
+                benar++;
+            } else {
+                salah++;
+            }
+        });
+
+        if (kosong) {
+            showModal("[!] ERROR: Harap isi seluruh field data sebelum execute.");
+            return;
+        }
+
+        if (benar === challenges.length) {
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('successPage').style.display = 'block';
+        } else {
+            showModal(`[ EXECUTION FAILED ]\n\nBenar: ${benar}\nSalah: ${salah}\n\nPeriksa kembali format tipe data.`, true);
+        }
+    });
+
+    window.onload = renderQuestions;
+</script>
+
+</body>
+</html>
